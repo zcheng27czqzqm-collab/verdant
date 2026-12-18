@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verdant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 26C6 14 14 6 27 5c-1 13-9 21-21 21z' fill='%2352b788'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <path class="leaf" d="M6 26C6 14 14 6 27 5c-1 13-9 21-21 21z"/>
+        <path class="vein" d="M7 25L21 11"/>
+      </svg>
+      <span>Verdant</span>
+    </div>
+    <nav class="nav" aria-label="板块">
+      <button data-act="nav" data-view="today">今日</button>
+      <button data-act="nav" data-view="reading">阅读</button>
+      <button data-act="nav" data-view="ideas">观点</button>
+      <button data-act="nav" data-view="workouts">运动</button>
+      <button data-act="nav" data-view="skills">技能</button>
+    </nav>
+    <p class="rail-foot" id="dataPath"></p>
+  </aside>
+
+  <main>
+    <!-- 今日 -->
+    <section class="view" id="view-today">
+      <header class="page-head">
+        <h1 id="todayTitle"></h1>
+        <p class="sub" id="todayLine"></p>
+      </header>
+      <div class="today-grid" id="todayGrid"></div>
+    </section>
+
+    <!-- 阅读 -->
+    <section class="view" id="view-reading">
+      <header class="page-head">
+        <h1>阅读</h1>
+        <p class="sub">记下读什么，以及在每本书上花了多少时间。</p>
+      </header>
+      <form class="panel inline-form" data-form="book-new" autocomplete="off">
+        <input name="title" placeholder="书名" required aria-label="书名">
+        <input name="author" placeholder="作者（可选）" aria-label="作者">
+        <input name="tags" class="grow" placeholder="核心概念，如 #认知心理学 #行为经济学" aria-label="核心概念标签">
+        <button class="btn primary">加入打算读</button>
+      </form>
+      <div class="filter-row">
+        <input type="search" id="bookSearch" placeholder="按书名、作者或 #标签 检索" aria-label="检索书籍">
+        <div class="tag-cloud" id="tagCloud"></div>
+      </div>
+      <div class="board" id="bookBoard"></div>
+    </section>
+
+    <!-- 观点 -->
+    <section class="view" id="view-ideas">
+      <header class="page-head">
+        <h1>观点</h1>
+        <p class="sub">想法按日期生长，延伸出的观点挂在原观点下面。</p>
+      </header>
+      <form class="panel idea-form" data-form="idea-new" autocomplete="off">
+        <textarea name="text" rows="2" required aria-label="观点内容"
+                  placeholder="写下此刻的一个想法……（Ctrl / ⌘ + Enter 记下）"></textarea>
+        <div class="idea-controls">
+          <input type="date" name="date" aria-label="日期">
+          <div class="seg" role="radiogroup" aria-label="关系">
+            <label class="rel-independent"><input type="radio" name="relation" value="independent" checked><span class="dot"></span>独立观点</label>
+            <label class="rel-extends"><input type="radio" name="relation" value="extends"><span class="dot"></span>延伸自</label>
+            <label class="rel-connects"><input type="radio" name="relation" value="connects"><span class="dot"></span>连接至</label>
+          </div>
+          <select name="parent" aria-label="延伸自哪条观点" hidden></select>
+          <span class="link-picker" hidden>
+            <select id="linkSelect" aria-label="连接对象"></select>
+            <button type="button" class="btn" data-act="link-add">添加</button>
+          </span>
+          <button class="btn primary push">记下</button>
+        </div>
+        <div class="pending-links" id="pendingLinks"></div>
+      </form>
+      <div class="tree" id="ideaTree"></div>
+    </section>
+
+    <!-- 运动 -->
+    <section class="view" id="view-workouts">
+      <header class="page-head">
+        <h1>运动</h1>
+        <p class="sub">每次练完录一笔，状态的起伏会留在这里。</p>
+      </header>
+      <form class="panel workout-form" data-form="workout-new" autocomplete="off">
+        <label>日期<input type="date" name="date" required></label>
+        <label>项目<input name="sport" list="sportList" placeholder="跑步、力量……" aria-label="运动项目"></label>
+        <label>开始时间<input type="time" name="start"></label>
+        <label>时长（分钟）<input type="number" name="duration" min="1" step="1" inputmode="numeric"></label>
+        <label>平均心率（bpm）<input type="number" name="hr" min="0" step="1" inputmode="numeric"></label>
+        <label>主观强度（1–10）<input type="number" name="effort" min="1" max="10" step="1" inputmode="numeric"></label>
+        <label class="wide">备注<input name="note" placeholder="内容、体感、天气……"></label>
+        <button class="btn primary">保存这次运动</button>
+      </form>
+      <datalist id="sportList"></datalist>
+      <div class="panel trend" id="workoutTrend" hidden></div>
+      <div class="panel table-wrap" id="workoutTable"></div>
+    </section>
+
+    <!-- 技能 -->
+    <section class="view" id="view-skills">
+      <header class="page-head">
+        <h1>技能</h1>
+        <p class="sub">把想学的东西当成项目，按日期记下每一次小突破。</p>
+      </header>
+      <form class="panel inline-form" data-form="skill-new" autocomplete="off">
+        <input name="name" placeholder="技能名称，如 视频剪辑" required aria-label="技能名称">
+        <input name="note" class="grow" placeholder="想学到什么程度（可选）" aria-label="目标">
+        <button class="btn primary">加入打算学</button>
+      </form>
+      <div class="board" id="skillBoard"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
