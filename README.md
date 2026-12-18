@@ -3,6 +3,11 @@
 一个运行在本机的轻量个人管理系统：阅读、观点、运动、技能四个板块，暗夜深林配色。
 后端是 Flask，前端是原生 HTML / CSS / JS，不依赖任何网络资源，断网也能用。
 
+<img width="1395" height="755" alt="今日概览" src="https://github.com/user-attachments/assets/14e8024c-36ac-43b2-a5a9-af82ab64d330" />
+
+<img width="1395" height="755" alt="阅读概览" src="https://github.com/user-attachments/assets/73bfa07e-c902-481c-bc34-142e8d2ff147" />
+
+
 ## 启动
 
 需要 Python 3.9 及以上。
